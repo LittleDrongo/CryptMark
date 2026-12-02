@@ -99,6 +99,7 @@ export class SecretView extends MarkdownView {
 	private acceptingPlaintext = false;
 	private savingCiphertext: string | null = null;
 	private modeSwitchIntercepted = false;
+	private pageInset: number | null = null;
 
 	constructor(leaf: WorkspaceLeaf, host: SecretHost) {
 		super(leaf);
@@ -1112,7 +1113,19 @@ export class SecretView extends MarkdownView {
 		const overlay = div(this.contentEl, "cryptmark-overlay cryptmark-secret-overlay");
 		this.overlay = overlay;
 		this.alignOverlayToMarkdownPage(overlay);
+		this.scheduleOverlayAlignment(overlay);
 		return overlay;
+	}
+
+	private scheduleOverlayAlignment(overlay: HTMLDivElement): void {
+		const align = (): void => {
+			if (this.overlay === overlay) {
+				this.alignOverlayToMarkdownPage(overlay);
+			}
+		};
+		requestAnimationFrame(align);
+		setTimeout(align, 100);
+		setTimeout(align, 350);
 	}
 
 	/**
@@ -1135,10 +1148,22 @@ export class SecretView extends MarkdownView {
 
 		const overlayRect = overlay.getBoundingClientRect();
 		const pageRect = page.getBoundingClientRect();
-		const left = Math.max(
-			0,
-			pageRect.left - overlayRect.left,
-		);
+
+		// During a mode/layout change the title can briefly have a zero-width
+		// or off-screen rect. Do not collapse the form to the window edge;
+		// keep the last known good inset until the page is measurable again.
+		if (
+			pageRect.width <= 0 ||
+			pageRect.left < overlayRect.left
+		) {
+			if (this.pageInset !== null) {
+				overlay.style.paddingLeft = `${this.pageInset}px`;
+				overlay.style.paddingRight = `${this.pageInset}px`;
+			}
+			return;
+		}
+		const left = pageRect.left - overlayRect.left;
+		this.pageInset = left;
 		overlay.style.paddingLeft = `${left}px`;
 		overlay.style.paddingRight = `${left}px`;
 	}
