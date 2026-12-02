@@ -189,6 +189,14 @@ export class SecretView extends MarkdownView {
 			},
 		);
 		this.register(() => this.app.workspace.offref(activeLeafRef));
+
+		const pageObserver = new ResizeObserver(() => {
+			if (this.overlay) {
+				this.alignOverlayToMarkdownPage(this.overlay);
+			}
+		});
+		pageObserver.observe(this.contentEl);
+		this.register(() => pageObserver.disconnect());
 	}
 
 	/**
@@ -1103,7 +1111,36 @@ export class SecretView extends MarkdownView {
 		this.contentEl.classList.add("cryptmark-overlay-host");
 		const overlay = div(this.contentEl, "cryptmark-overlay cryptmark-secret-overlay");
 		this.overlay = overlay;
+		this.alignOverlayToMarkdownPage(overlay);
 		return overlay;
+	}
+
+	/**
+	 * Align the form with the actual Markdown page (the inline title or the
+	 * editor content), not with a fixed pixel offset. On wide windows
+	 * Obsidian centres the page, so a fixed padding would drift away from the
+	 * text column.
+	 */
+	private alignOverlayToMarkdownPage(overlay: HTMLDivElement): void {
+		if (!overlay.isConnected) return;
+		const page =
+			this.containerEl.querySelector<HTMLElement>(".inline-title") ??
+			this.containerEl.querySelector<HTMLElement>(
+				".markdown-source-view .cm-content",
+			) ??
+			this.containerEl.querySelector<HTMLElement>(
+				".markdown-preview-view",
+			);
+		if (!page) return;
+
+		const overlayRect = overlay.getBoundingClientRect();
+		const pageRect = page.getBoundingClientRect();
+		const left = Math.max(
+			0,
+			pageRect.left - overlayRect.left,
+		);
+		overlay.style.paddingLeft = `${left}px`;
+		overlay.style.paddingRight = `${left}px`;
 	}
 
 	private removeOverlay(): void {

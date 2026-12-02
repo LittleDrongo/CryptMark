@@ -696,7 +696,8 @@
 .cryptmark-secret-overlay {
 	align-items: flex-start;
 	justify-content: flex-start;
-	padding: 88px 28px 24px 44px;
+	/* Left/right padding is measured from the Markdown page in JS. */
+	padding: 88px 28px 24px;
 	background: transparent;
 	backdrop-filter: none;
 	-webkit-backdrop-filter: none;
@@ -811,7 +812,7 @@
 	.cryptmark-secret-overlay {
 		align-items: flex-start;
 		justify-content: flex-start;
-		padding: 76px 18px 16px 24px;
+		padding: 76px 18px 16px;
 	}
 
 	.cryptmark-overlay-card {
