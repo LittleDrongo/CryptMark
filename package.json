@@ -1,0 +1,27 @@
+{
+  "name": "cryptmark",
+  "version": "1.0.0",
+  "description": "Encrypted .secret notes for Obsidian with native Markdown editing, inline password entry and auto-lock.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "npm run typecheck && node esbuild.config.mjs production",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import ./tests/ui-register.mjs --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-force-exit \"tests/*.test.ts\""
+  },
+  "keywords": [
+    "obsidian",
+    "encryption",
+    "notes",
+    "aes-gcm"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.0",
+    "happy-dom": "^21.0.4",
+    "obsidian": "^1.10.0",
+    "typescript": "^5.9.3"
+  }
+}

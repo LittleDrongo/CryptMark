@@ -1,0 +1,820 @@
+/* ==========================================================================
+   CryptMark — inline encrypted note UI
+   Everything is scoped under .cryptmark-* and uses Obsidian theme variables,
+   so the panel follows light/dark themes and custom theme colours.
+   ========================================================================== */
+
+.cryptmark-block {
+	margin: 0;
+}
+
+.cryptmark-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* A `cryptmark` block shown as a code example in an ordinary note. */
+.cryptmark-plain-code {
+	background: var(--background-secondary);
+	border-radius: var(--radius-s, 6px);
+	padding: 12px 14px;
+	overflow: auto;
+	font-family: var(--font-monospace);
+	font-size: 0.88em;
+}
+
+.cryptmark-plain-code code {
+	background: transparent;
+	padding: 0;
+}
+
+.cryptmark-panel {
+	--cryptmark-gap: 14px;
+	--cryptmark-radius: var(--radius-l, 12px);
+	--cryptmark-border: 1px solid var(--background-modifier-border);
+	display: flex;
+	flex-direction: column;
+	gap: var(--cryptmark-gap);
+	margin: 4px auto 24px;
+	max-width: 760px;
+	width: 100%;
+	font-family: var(--font-interface);
+	color: var(--text-normal);
+}
+
+/* -------------------------------------------------------------- headings */
+
+.cryptmark-card {
+	border: var(--cryptmark-border);
+	border-radius: var(--cryptmark-radius);
+	background: var(--background-primary);
+	padding: 22px;
+	display: flex;
+	flex-direction: column;
+	gap: var(--cryptmark-gap);
+	box-shadow: var(--shadow-s, 0 1px 3px rgb(0 0 0 / 8%));
+}
+
+.cryptmark-card-locked {
+	background:
+		radial-gradient(
+			circle at 100% 0%,
+			color-mix(in srgb, var(--interactive-accent) 10%, transparent),
+			transparent 55%
+		),
+		var(--background-primary);
+}
+
+.cryptmark-card-setup {
+	border-color: color-mix(
+		in srgb,
+		var(--interactive-accent) 35%,
+		var(--background-modifier-border)
+	);
+}
+
+.cryptmark-card-error {
+	border-color: color-mix(
+		in srgb,
+		var(--text-error) 40%,
+		var(--background-modifier-border)
+	);
+}
+
+.cryptmark-heading {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+}
+
+.cryptmark-heading-icon {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 10px;
+	background: var(--background-secondary);
+	color: var(--interactive-accent);
+}
+
+.cryptmark-heading-icon .cryptmark-icon {
+	--icon-size: 20px;
+}
+
+.cryptmark-heading-text {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.cryptmark-heading-text h3,
+.cryptmark-heading-text h4 {
+	margin: 0;
+	font-size: 1.05em;
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--text-normal);
+}
+
+.cryptmark-description {
+	margin: 0;
+	color: var(--text-muted);
+	font-size: 0.9em;
+	line-height: 1.45;
+}
+
+/* ----------------------------------------------------------------- forms */
+
+.cryptmark-form {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.cryptmark-field {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.cryptmark-label {
+	font-size: 0.82em;
+	font-weight: 600;
+	color: var(--text-muted);
+	letter-spacing: 0.01em;
+}
+
+.cryptmark-input {
+	width: 100%;
+	padding: 8px 10px;
+	border-radius: var(--radius-s, 6px);
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-modifier-form-field);
+	color: var(--text-normal);
+	font-size: 0.95em;
+	line-height: 1.4;
+	transition:
+		border-color 120ms ease,
+		box-shadow 120ms ease;
+}
+
+.cryptmark-input:focus {
+	outline: none;
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 2px
+		color-mix(in srgb, var(--interactive-accent) 25%, transparent);
+}
+
+.cryptmark-input:disabled {
+	opacity: 0.6;
+}
+
+.cryptmark-input-wrapper {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+
+.cryptmark-input-wrapper .cryptmark-input {
+	padding-right: 38px;
+}
+
+/* Password fields stay transparent but keep a visible contour. */
+.cryptmark-input-wrapper .cryptmark-input,
+.cryptmark-input-wrapper .cryptmark-input:focus,
+.cryptmark-input-wrapper .cryptmark-input:focus-visible {
+	background: transparent !important;
+	border: 1px solid var(--background-modifier-border) !important;
+	border-radius: var(--radius-s, 6px) !important;
+	box-shadow: none !important;
+	outline: none !important;
+	padding: 8px 38px 8px 10px;
+}
+
+.cryptmark-input-wrapper .cryptmark-input:focus,
+.cryptmark-input-wrapper .cryptmark-input:focus-visible {
+	border-color: var(--interactive-accent) !important;
+}
+
+.cryptmark-password-row {
+	display: flex;
+	align-items: stretch;
+	gap: 10px;
+	width: 100%;
+}
+
+.cryptmark-password-row .cryptmark-field {
+	flex: 1 1 auto;
+	min-width: 0;
+	justify-content: flex-end;
+}
+
+.cryptmark-password-row .cryptmark-password-actions {
+	flex: 0 0 auto;
+	flex-wrap: nowrap;
+	align-items: stretch;
+	align-self: stretch;
+	margin-top: 0;
+}
+
+.cryptmark-password-row .cryptmark-password-actions .cryptmark-button {
+	height: auto;
+	align-self: stretch;
+	white-space: nowrap;
+}
+
+.cryptmark-input-wrapper .cryptmark-input::placeholder {
+	color: var(--text-muted);
+	opacity: 0.7;
+}
+
+.cryptmark-visibility,
+.cryptmark-input-wrapper .cryptmark-visibility {
+	position: absolute;
+	right: 4px;
+	top: 50%;
+	transform: translateY(-50%);
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	filter: none !important;
+	-webkit-appearance: none;
+	appearance: none;
+	padding: 4px;
+	height: 28px;
+	width: 28px;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.cryptmark-visibility:hover,
+.cryptmark-visibility:focus,
+.cryptmark-visibility:focus-visible,
+.cryptmark-visibility:active {
+	box-shadow: none !important;
+	border: none !important;
+	background: var(--background-modifier-hover) !important;
+	border-radius: var(--radius-s, 6px);
+	outline: none;
+	color: var(--text-normal);
+}
+
+.cryptmark-checkbox {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 0.86em;
+	color: var(--text-muted);
+	cursor: pointer;
+	user-select: none;
+}
+
+.cryptmark-checkbox input {
+	margin: 0;
+}
+
+.cryptmark-field-note {
+	font-size: 0.78em;
+	color: var(--text-faint);
+	line-height: 1.4;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.cryptmark-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	cursor: pointer;
+	line-height: 1.2;
+}
+
+.cryptmark-button .cryptmark-icon {
+	--icon-size: 15px;
+	display: inline-flex;
+}
+
+.cryptmark-button-icon {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	padding: 5px 6px;
+	color: var(--text-muted);
+	border-radius: var(--radius-s, 6px);
+	height: 30px;
+	min-width: 30px;
+}
+
+.cryptmark-button-icon:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.cryptmark-button-icon:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.cryptmark-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 2px;
+}
+
+.cryptmark-actions .cryptmark-button:not(.cryptmark-button-icon) {
+	padding: 6px 14px;
+	border-radius: var(--radius-s, 6px);
+}
+
+/* ---------------------------------------------------------------- toolbar */
+
+.cryptmark-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 6px 8px 6px 12px;
+	border: var(--cryptmark-border);
+	border-radius: var(--cryptmark-radius);
+	background: var(--background-secondary);
+	position: sticky;
+	top: 0;
+	z-index: 5;
+}
+
+.cryptmark-toolbar-info {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	flex-wrap: wrap;
+}
+
+.cryptmark-toolbar-actions {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	flex: 0 0 auto;
+}
+
+.cryptmark-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 0.78em;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	color: var(--interactive-accent);
+	white-space: nowrap;
+}
+
+.cryptmark-badge .cryptmark-icon {
+	--icon-size: 14px;
+}
+
+.cryptmark-badge-editing {
+	color: var(--text-warning, var(--interactive-accent));
+}
+
+.cryptmark-countdown {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 0.78em;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.cryptmark-countdown .cryptmark-icon {
+	--icon-size: 12px;
+}
+
+.cryptmark-status-text {
+	font-size: 0.78em;
+	color: var(--text-muted);
+}
+
+.cryptmark-status-text.is-dirty {
+	color: var(--text-warning, var(--text-muted));
+}
+
+/* ------------------------------------------------------------------ body */
+
+.cryptmark-body {
+	min-height: 60px;
+}
+
+.cryptmark-content {
+	padding: 4px 2px 8px;
+}
+
+.cryptmark-content > :first-child {
+	margin-top: 0;
+}
+
+.cryptmark-content img {
+	max-width: 100%;
+}
+
+.cryptmark-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 40px 16px;
+	color: var(--text-muted);
+	text-align: center;
+}
+
+.cryptmark-empty .cryptmark-icon {
+	--icon-size: 36px;
+	opacity: 0.4;
+}
+
+.cryptmark-empty-text {
+	font-size: 0.9em;
+}
+
+/* ----------------------------------------------------------------- editor */
+
+.cryptmark-editor-wrapper {
+	display: flex;
+	flex-direction: column;
+}
+
+.cryptmark-editor {
+	width: 100%;
+	min-height: 340px;
+	resize: vertical;
+	padding: 14px 16px;
+	border-radius: var(--cryptmark-radius);
+	border: var(--cryptmark-border);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-family: var(--font-monospace);
+	font-size: 0.92em;
+	line-height: 1.55;
+	tab-size: 2;
+}
+
+.cryptmark-editor:focus {
+	outline: none;
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 2px
+		color-mix(in srgb, var(--interactive-accent) 20%, transparent);
+}
+
+.cryptmark-editor-help {
+	text-align: right;
+	font-size: 0.75em;
+	color: var(--text-faint);
+	margin-top: 4px;
+	user-select: none;
+}
+
+/* ------------------------------------------------------- errors / states */
+
+.cryptmark-error {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 9px 11px;
+	border-radius: var(--radius-s, 6px);
+	border: 1px solid
+		color-mix(in srgb, var(--text-error) 35%, transparent);
+	background: color-mix(in srgb, var(--text-error) 9%, transparent);
+	color: var(--text-error);
+	font-size: 0.86em;
+	line-height: 1.45;
+}
+
+.cryptmark-error .cryptmark-icon {
+	--icon-size: 16px;
+	flex: 0 0 auto;
+	margin-top: 1px;
+}
+
+.cryptmark-warning {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 9px 11px;
+	border-radius: var(--radius-s, 6px);
+	border: 1px solid
+		color-mix(in srgb, var(--color-yellow) 30%, transparent);
+	background: color-mix(in srgb, var(--color-yellow) 8%, transparent);
+	color: var(--text-muted);
+	font-size: 0.82em;
+	line-height: 1.45;
+}
+
+.cryptmark-warning .cryptmark-icon {
+	--icon-size: 15px;
+	color: var(--color-yellow);
+	flex: 0 0 auto;
+}
+
+.cryptmark-hint {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 0.84em;
+	color: var(--text-muted);
+	background: transparent;
+	border: none;
+	border-radius: 0;
+	padding: 0 2px;
+	opacity: 0.72;
+}
+
+.cryptmark-hint .cryptmark-icon {
+	--icon-size: 14px;
+	color: var(--text-faint);
+	flex: 0 0 auto;
+}
+
+.cryptmark-loading {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 26px 10px;
+	color: var(--text-muted);
+	font-size: 0.9em;
+	justify-content: center;
+}
+
+.cryptmark-spinner {
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	border: 2px solid var(--background-modifier-border);
+	border-top-color: var(--interactive-accent);
+	animation: cryptmark-spin 0.8s linear infinite;
+}
+
+@keyframes cryptmark-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.cryptmark-details {
+	font-size: 0.82em;
+	color: var(--text-muted);
+}
+
+.cryptmark-details summary {
+	cursor: pointer;
+	user-select: none;
+}
+
+.cryptmark-diagnostics {
+	margin: 8px 0 0;
+	padding: 10px;
+	max-height: 220px;
+	overflow: auto;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	font-family: var(--font-monospace);
+	font-size: 0.85em;
+	background: var(--background-secondary);
+	border-radius: var(--radius-s, 6px);
+	color: var(--text-muted);
+}
+
+.cryptmark-confirm {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 12px;
+	border-radius: var(--radius-s, 6px);
+	border: 1px solid
+		color-mix(in srgb, var(--text-warning, var(--color-yellow)) 35%, transparent);
+	background: color-mix(
+		in srgb,
+		var(--text-warning, var(--color-yellow)) 8%,
+		transparent
+	);
+}
+
+.cryptmark-confirm-text {
+	font-size: 0.86em;
+	color: var(--text-normal);
+}
+
+/* ----------------------------------------------------------- strength bar */
+
+.cryptmark-strength {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.cryptmark-strength-bars {
+	display: flex;
+	gap: 3px;
+	flex: 1 1 auto;
+}
+
+.cryptmark-strength-bar {
+	height: 4px;
+	flex: 1 1 0;
+	border-radius: 2px;
+	background: var(--background-modifier-border);
+	transition: background 150ms ease;
+}
+
+.cryptmark-strength[data-score="1"] .cryptmark-strength-bar.is-on {
+	background: var(--text-error);
+}
+
+.cryptmark-strength[data-score="2"] .cryptmark-strength-bar.is-on {
+	background: var(--color-orange, var(--text-warning));
+}
+
+.cryptmark-strength[data-score="3"] .cryptmark-strength-bar.is-on {
+	background: var(--color-yellow, var(--text-warning));
+}
+
+.cryptmark-strength[data-score="4"] .cryptmark-strength-bar.is-on {
+	background: var(--color-green, var(--interactive-accent));
+}
+
+.cryptmark-strength-label {
+	font-size: 0.76em;
+	color: var(--text-faint);
+	white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- overlay */
+
+.cryptmark-overlay-host {
+	position: relative;
+}
+
+.cryptmark-save-error {
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 8px 0 12px;
+	padding: 10px 12px;
+	border: 1px solid color-mix(in srgb, var(--text-error) 40%, transparent);
+	border-radius: var(--radius-s, 6px);
+	background: color-mix(in srgb, var(--text-error) 10%, var(--background-primary));
+	color: var(--text-error);
+	font-size: 0.86em;
+}
+
+.cryptmark-overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 60;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding: 6vh 20px 40px;
+	overflow: auto;
+	background: color-mix(in srgb, var(--background-primary) 72%, transparent);
+	backdrop-filter: blur(3px);
+}
+
+/*
+ * The password layer must not blur the file title or the rest of the note.
+ * A transparent background and a centered card keep the title readable.
+ */
+.cryptmark-secret-overlay {
+	align-items: flex-start;
+	justify-content: flex-start;
+	padding: 88px 28px 24px 44px;
+	background: transparent;
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+}
+
+.cryptmark-secret-overlay .cryptmark-overlay-card {
+	max-width: 520px;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	padding: 0;
+}
+
+.cryptmark-overlay-card {
+	width: 100%;
+	max-width: 480px;
+	border: var(--cryptmark-border, 1px solid var(--background-modifier-border));
+	border-radius: var(--radius-l, 12px);
+	background: var(--background-primary);
+	box-shadow: var(--shadow-l, 0 12px 32px rgb(0 0 0 / 22%));
+	padding: 22px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.cryptmark-overlay-card .cryptmark-heading-text h3 {
+	margin: 0;
+	font-size: 1.1em;
+	font-weight: 600;
+}
+
+/* ------------------------------------------------------------- status bar */
+
+.cryptmark-status-bar {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	cursor: pointer;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+}
+
+.cryptmark-status-bar:hover {
+	color: var(--text-normal);
+}
+
+.cryptmark-status-bar .cryptmark-status-icon {
+	display: inline-flex;
+}
+
+.cryptmark-status-bar .cryptmark-status-icon .cryptmark-icon {
+	--icon-size: 13px;
+}
+
+.cryptmark-status-text {
+	font-size: 0.85em;
+}
+
+.cryptmark-number-input {
+	width: 7em;
+}
+
+.cryptmark-clipboard-helper {
+	position: fixed;
+	left: -9999px;
+	top: 0;
+	opacity: 0;
+}
+
+/* Visibility helper, kept scoped so it cannot affect Obsidian's own UI. */
+.cryptmark-panel .is-hidden,
+.cryptmark-status-bar.is-hidden,
+.cryptmark-countdown.is-hidden {
+	display: none !important;
+}
+
+/* ----------------------------------------------------------------- mobile */
+
+@media (max-width: 600px) {
+	.cryptmark-panel {
+		margin-bottom: 12px;
+	}
+
+	.cryptmark-card {
+		padding: 16px;
+	}
+
+	.cryptmark-toolbar {
+		padding: 4px 4px 4px 8px;
+	}
+
+	.cryptmark-toolbar-info {
+		gap: 6px;
+	}
+
+	.cryptmark-toolbar .cryptmark-button-icon {
+		height: 32px;
+		min-width: 32px;
+	}
+
+	.cryptmark-editor {
+		min-height: 240px;
+		font-size: 16px; /* prevents iOS zoom on focus */
+	}
+
+	.cryptmark-overlay {
+		padding: 12px;
+		align-items: stretch;
+	}
+
+	.cryptmark-secret-overlay {
+		align-items: flex-start;
+		justify-content: flex-start;
+		padding: 76px 18px 16px 24px;
+	}
+
+	.cryptmark-overlay-card {
+		max-width: none;
+	}
+}
