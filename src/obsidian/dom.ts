@@ -16,7 +16,15 @@ export function createEl<K extends keyof HTMLElementTagNameMap>(
 	tag: K,
 	options: ElOptions = {},
 ): HTMLElementTagNameMap[K] {
-	const node = document.createElement(tag);
+	const factory = (
+		globalThis as unknown as {
+			createEl?: <T extends keyof HTMLElementTagNameMap>(
+				tag: T,
+			) => HTMLElementTagNameMap[T];
+		}
+	).createEl;
+	if (!factory) throw new Error("Obsidian createEl helper is unavailable");
+	const node = factory(tag);
 	if (options.cls) node.className = options.cls;
 	if (options.text !== undefined) node.textContent = options.text;
 	if (options.attr) {
@@ -220,18 +228,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
 		await navigator.clipboard.writeText(text);
 		return true;
 	} catch {
-		// Fall back for restricted contexts / older webviews.
-	}
-	const area = createEl("textarea", { cls: "cryptmark-clipboard-helper" });
-	area.value = text;
-	try {
-		document.body.appendChild(area);
-		area.select();
-		return document.execCommand("copy");
-	} catch {
 		return false;
-	} finally {
-		area.remove();
 	}
 }
 

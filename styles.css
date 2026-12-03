@@ -1,5 +1,5 @@
-/* ==========================================================================
-   CryptMark — inline encrypted note UI
+﻿/* ==========================================================================
+   CryptMark вЂ” inline encrypted note UI
    Everything is scoped under .cryptmark-* and uses Obsidian theme variables,
    so the panel follows light/dark themes and custom theme colours.
    ========================================================================== */
@@ -756,19 +756,6 @@
 .cryptmark-status-text {
 	font-size: 0.85em;
 }
-
-.cryptmark-number-input {
-	width: 7em;
-}
-
-.cryptmark-clipboard-helper {
-	position: fixed;
-	left: -9999px;
-	top: 0;
-	opacity: 0;
-}
-
-/* Visibility helper, kept scoped so it cannot affect Obsidian's own UI. */
 .cryptmark-panel .is-hidden,
 .cryptmark-status-bar.is-hidden,
 .cryptmark-countdown.is-hidden {

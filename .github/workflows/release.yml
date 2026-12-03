@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "*"
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Validate tag and manifest version
+        run: |
+          node -e '
+            const manifest = require("./manifest.json");
+            const tag = process.env.GITHUB_REF_NAME;
+            if (!/^\d+\.\d+\.\d+$/.test(tag)) {
+              console.error(`Tag ${tag} is not x.y.z`);
+              process.exit(1);
+            }
+            if (manifest.version !== tag) {
+              console.error(`Tag ${tag} does not match manifest ${manifest.version}`);
+              process.exit(1);
+            }
+          '
+
+      - run: npm run build
+
+      - name: Attest release assets
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --title "CryptMark $GITHUB_REF_NAME" \
+            --notes "CryptMark $GITHUB_REF_NAME" \
+            main.js manifest.json styles.css

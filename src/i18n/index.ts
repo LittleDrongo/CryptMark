@@ -98,15 +98,13 @@ export function isLanguageSetting(value: unknown): value is LanguageSetting {
 }
 
 /**
- * Obsidian stores its UI language in localStorage. `navigator.language` and
- * moment are fallbacks for older versions and unusual setups.
+ * Moment's locale follows Obsidian's UI language. `navigator.language` is a
+ * fallback for unusual setups.
  */
 export function detectLanguage(): Language {
-	let candidates: string[] = [];
+	const candidates: string[] = [];
 	try {
 		if (typeof window !== "undefined") {
-			const stored = window.localStorage.getItem("language");
-			if (stored) candidates.push(stored);
 			const moment = (
 				window as unknown as {
 					moment?: { locale?: () => string };
@@ -116,7 +114,7 @@ export function detectLanguage(): Language {
 			if (locale) candidates.push(locale);
 		}
 	} catch {
-		// localStorage can throw in restricted contexts; fall through.
+		// Fall through to navigator.language.
 	}
 	try {
 		if (typeof navigator !== "undefined" && navigator.language) {
