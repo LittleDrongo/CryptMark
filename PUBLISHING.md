@@ -9,9 +9,9 @@ from a checkout alone.
 | Item | Status |
 |---|---|
 | Public source tree with README and MIT LICENSE | ready |
-| `manifest.json` with unique id `cryptmark`, version `1.0.0` | ready |
+| `manifest.json` with unique id `cryptmark`, version `1.0.1` | ready |
 | `npm run build` production bundle | ready |
-| Release ZIP with `main.js`, `manifest.json`, `styles.css` | `release/CryptMark-1.0.0.zip` |
+| Release ZIP with `main.js`, `manifest.json`, `styles.css` | `release/CryptMark-1.0.1.zip` |
 | Plugin tested in a real Obsidian vault | yes |
 
 `main.js` is a build artifact and is gitignored, but it **must** be attached to
@@ -22,7 +22,7 @@ the GitHub release.
 1. Create a **public** GitHub repository, for example
    `https://github.com/<user>/obsidian-cryptmark`.
 2. Push this repository's `master` branch.
-3. Create a GitHub release with tag **`1.0.0`** and attach:
+3. Create a GitHub release with tag **`1.0.1`** and attach:
    - `main.js`
    - `manifest.json`
    - `styles.css`
@@ -42,9 +42,9 @@ After installing GitHub CLI (`winget install GitHub.cli`) and signing in
 git remote add origin https://github.com/<user>/obsidian-cryptmark.git
 git push -u origin master
 
-gh release create 1.0.0 \
+gh release create 1.0.1 \
   --repo <user>/obsidian-cryptmark \
-  --title "CryptMark 1.0.0" \
+  --title "CryptMark 1.0.1" \
   --notes "First public release: .secret files with native Markdown editing, inline password prompt and automatic locking." \
   main.js manifest.json styles.css
 ```
@@ -71,4 +71,4 @@ files manually.
   foreign files and never overwrites them.
 
 Review feedback is normal; fix it and publish a new patch release
-(`1.0.1`, …) with the same process.
+(`1.0.2`, …) with the same process.

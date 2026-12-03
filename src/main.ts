@@ -40,12 +40,6 @@ export default class CryptMarkPlugin extends Plugin {
 	private readonly ribbonEls: HTMLElement[] = [];
 	private commandsRegistered = false;
 
-	private static readonly COMMAND_IDS = [
-		"create-secret",
-		"lock-all-secrets",
-		"change-secret-password",
-	] as const;
-
 	override async onload(): Promise<void> {
 		this.settings = normalizeSettings(await this.loadData());
 		this.i18n = new I18n(resolveUiLanguage(this.settings));
@@ -133,17 +127,12 @@ export default class CryptMarkPlugin extends Plugin {
 		for (const view of this.getSecretViews()) {
 			void view.lockNow();
 		}
-		this.app.workspace.detachLeavesOfType(SECRET_VIEW_TYPE);
 	}
 
 	// ------------------------------------------------------------- settings
 
 	private registerCommands(): void {
-		if (this.commandsRegistered) {
-			for (const id of CryptMarkPlugin.COMMAND_IDS) {
-				this.removeCommand(id);
-			}
-		}
+		if (this.commandsRegistered) return;
 		this.commandsRegistered = true;
 		this.addCommand({
 			id: "create-secret",

@@ -78,7 +78,7 @@ export class SecretView extends MarkdownView {
 	private lockActionEl: HTMLElement | null = null;
 	private changeActionEl: HTMLElement | null = null;
 	private saveBanner: HTMLDivElement | null = null;
-	private timer: ReturnType<typeof setTimeout> | null = null;
+	private timer: number | null = null;
 	private deadline = 0;
 	private busy = false;
 	private changeOpen = false;
@@ -325,10 +325,7 @@ export class SecretView extends MarkdownView {
 	}
 
 	private isActiveView(): boolean {
-		return (
-			this.app.workspace.activeLeaf === this.leaf ||
-			this.containerEl.closest(".workspace-leaf.mod-active") !== null
-		);
+		return this.containerEl.closest(".workspace-leaf.mod-active") !== null;
 	}
 
 	/**
@@ -706,7 +703,7 @@ export class SecretView extends MarkdownView {
 			}
 		});
 
-		requestAnimationFrame(() => {
+		window.requestAnimationFrame(() => {
 			password.input.focus();
 		});
 	}
@@ -992,7 +989,7 @@ export class SecretView extends MarkdownView {
 		if (this.state !== "unlocked" || minutes <= 0) return;
 		const ms = minutes * 60_000;
 		this.deadline = Date.now() + ms;
-		this.timer = setTimeout(() => {
+		this.timer = window.setTimeout(() => {
 			this.timer = null;
 			void this.lock("idle");
 		}, ms);
@@ -1000,7 +997,7 @@ export class SecretView extends MarkdownView {
 
 	private stopTimer(): void {
 		if (this.timer !== null) {
-			clearTimeout(this.timer);
+			window.clearTimeout(this.timer);
 			this.timer = null;
 		}
 		this.deadline = 0;
@@ -1013,8 +1010,8 @@ export class SecretView extends MarkdownView {
 		const next = Date.now() + minutes * 60_000;
 		if (next - this.deadline < 1000) return;
 		this.deadline = next;
-		if (this.timer !== null) clearTimeout(this.timer);
-		this.timer = setTimeout(() => {
+		if (this.timer !== null) window.clearTimeout(this.timer);
+		this.timer = window.setTimeout(() => {
 			this.timer = null;
 			void this.lock("idle");
 		}, minutes * 60_000);
@@ -1086,7 +1083,7 @@ export class SecretView extends MarkdownView {
 	 * settled so no ciphertext is rendered behind the password form.
 	 */
 	private scheduleDataCleanup(): void {
-		setTimeout(() => {
+		window.setTimeout(() => {
 			if (this.state !== "unlocked" || this.getViewData() === "") {
 				this.data = "";
 			}
@@ -1096,7 +1093,7 @@ export class SecretView extends MarkdownView {
 	private focusEditorNow(): void {
 		if (!this.focusEditor) return;
 		this.focusEditor = false;
-		requestAnimationFrame(() => {
+		window.requestAnimationFrame(() => {
 			try {
 				this.editor?.focus();
 			} catch {
@@ -1123,9 +1120,9 @@ export class SecretView extends MarkdownView {
 				this.alignOverlayToMarkdownPage(overlay);
 			}
 		};
-		requestAnimationFrame(align);
-		setTimeout(align, 100);
-		setTimeout(align, 350);
+		window.requestAnimationFrame(align);
+		window.setTimeout(align, 100);
+		window.setTimeout(align, 350);
 	}
 
 	/**
@@ -1297,7 +1294,7 @@ export class SecretView extends MarkdownView {
 
 		if (!this.busy && (this.focusPassword || this.isActiveView())) {
 			this.focusPassword = false;
-			requestAnimationFrame(() => {
+			window.requestAnimationFrame(() => {
 				field.input.focus();
 			});
 		}
@@ -1312,7 +1309,7 @@ export class SecretView extends MarkdownView {
 			if (this.state !== "locked" || this.busy) return;
 			const next = event.relatedTarget as Node | null;
 			if (next && !this.containerEl.contains(next)) return;
-			requestAnimationFrame(() => {
+			window.requestAnimationFrame(() => {
 				if (this.state === "locked" && !this.busy) {
 					input.focus();
 				}
@@ -1393,7 +1390,7 @@ export class SecretView extends MarkdownView {
 
 		if (!this.busy && (this.focusPassword || this.isActiveView())) {
 			this.focusPassword = false;
-			requestAnimationFrame(() => {
+			window.requestAnimationFrame(() => {
 				password.input.focus();
 			});
 		}

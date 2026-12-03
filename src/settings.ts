@@ -14,7 +14,7 @@ export interface CryptMarkSettings {
 }
 
 export const DEFAULT_SETTINGS: Readonly<CryptMarkSettings> = Object.freeze({
-	language: "auto" as LanguageSetting,
+	language: "auto",
 	autoLockMinutes: 1,
 	lockOnWindowBlur: false,
 	lockOnWindowHidden: true,
