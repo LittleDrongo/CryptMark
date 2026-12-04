@@ -1,6 +1,6 @@
 {
   "name": "cryptmark",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Encrypted .secret notes for Obsidian with native Markdown editing, inline password entry and auto-lock.",
   "main": "main.js",
   "private": true,

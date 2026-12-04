@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    CryptMark вЂ” inline encrypted note UI
    Everything is scoped under .cryptmark-* and uses Obsidian theme variables,
    so the panel follows light/dark themes and custom theme colours.
@@ -709,6 +709,12 @@
 	border: none;
 	box-shadow: none;
 	padding: 0;
+}
+
+/* Hide the note body while the change-password form is open. */
+.cryptmark-change-mode .cm-content,
+.cryptmark-change-mode .markdown-preview-sizer {
+	visibility: hidden;
 }
 
 .cryptmark-overlay-card {

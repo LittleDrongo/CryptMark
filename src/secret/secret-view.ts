@@ -9,6 +9,7 @@
 
 import {
 	MarkdownView,
+	Platform,
 	type App,
 	type TFile,
 	type ViewStateResult,
@@ -483,9 +484,10 @@ export class SecretView extends MarkdownView {
 			this.setViewData(display, true);
 			this.setEditorText(display);
 			this.startTimer();
-			this.focusEditor = true;
+			this.focusEditor = !Platform.isMobile;
 			this.showEditorMode();
 			this.focusEditorNow();
+			this.refreshEditorSoon(display);
 			this.updateHeaderVisibility();
 
 			if (pendingError !== null) {
@@ -566,9 +568,10 @@ export class SecretView extends MarkdownView {
 			this.clearEditor();
 			this.scheduleDataCleanup();
 			this.startTimer();
-			this.focusEditor = true;
+			this.focusEditor = !Platform.isMobile;
 			this.showEditorMode();
 			this.focusEditorNow();
+			this.refreshEditorSoon("");
 			this.updateHeaderVisibility();
 			this.host.notify(this.i18n.t("secret.created"));
 		} catch (error) {
@@ -619,6 +622,7 @@ export class SecretView extends MarkdownView {
 		if (!this.changeOpen || this.state !== "unlocked") return;
 		const i18n = this.i18n;
 		const overlay = this.ensureOverlay();
+		this.contentEl.classList.add("cryptmark-change-mode");
 		const card = div(overlay, "cryptmark-overlay-card");
 		card.setAttribute("aria-label", i18n.t("change.title"));
 
@@ -1090,6 +1094,22 @@ export class SecretView extends MarkdownView {
 		}, 0);
 	}
 
+	/** Recalculate the editor after an overlay was removed (especially on mobile). */
+	private refreshEditorSoon(expectedText: string): void {
+		window.setTimeout(() => {
+			try {
+				if (this.state !== "unlocked") return;
+				const current = this.editor?.getValue();
+				if (current === "" || current.startsWith(FILE_MARKER)) {
+					this.setEditorText(expectedText);
+				}
+				this.editor?.refresh();
+			} catch {
+				// Editor is not ready or the view is closing.
+			}
+		}, 80);
+	}
+
 	private focusEditorNow(): void {
 		if (!this.focusEditor) return;
 		this.focusEditor = false;
@@ -1168,7 +1188,10 @@ export class SecretView extends MarkdownView {
 	private removeOverlay(): void {
 		this.overlay?.remove();
 		this.overlay = null;
-		this.contentEl.classList.remove("cryptmark-overlay-host");
+		this.contentEl.classList.remove(
+			"cryptmark-overlay-host",
+			"cryptmark-change-mode",
+		);
 	}
 
 	private renderHeading(
